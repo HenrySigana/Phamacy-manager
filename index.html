@@ -1,0 +1,1640 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaCare Pro – Pharmacy Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --surface2: #F1F3F7;
+    --border: #E2E6EE;
+    --border2: #CDD3DF;
+    --text: #1A1D23;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --accent: #0F6E56;
+    --accent-light: #E1F5EE;
+    --accent-mid: #1D9E75;
+    --danger: #E24B4A;
+    --danger-light: #FCEBEB;
+    --warning: #BA7517;
+    --warning-light: #FAEEDA;
+    --info: #185FA5;
+    --info-light: #E6F1FB;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); font-size:14px; min-height:100vh; }
+  
+  /* Layout */
+  .app { display:flex; height:100vh; overflow:hidden; }
+  .sidebar { width:230px; background:var(--text); color:#fff; display:flex; flex-direction:column; flex-shrink:0; }
+  .sidebar-logo { padding:20px 20px 16px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo .logo-mark { display:flex; align-items:center; gap:10px; }
+  .logo-icon { width:32px; height:32px; background:var(--accent-mid); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .logo-icon svg { width:18px; height:18px; fill:#fff; }
+  .logo-text { font-size:15px; font-weight:600; letter-spacing:-0.3px; }
+  .logo-sub { font-size:10px; color:rgba(255,255,255,0.4); margin-top:1px; text-transform:uppercase; letter-spacing:1px; }
+  .sidebar-nav { flex:1; padding:12px 8px; overflow-y:auto; }
+  .nav-section { margin-bottom:20px; }
+  .nav-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.3); letter-spacing:1.2px; text-transform:uppercase; padding:0 10px; margin-bottom:6px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; font-size:13.5px; color:rgba(255,255,255,0.65); transition:all 0.15s; margin-bottom:2px; }
+  .nav-item:hover { background:rgba(255,255,255,0.08); color:#fff; }
+  .nav-item.active { background:var(--accent); color:#fff; }
+  .nav-item svg { width:16px; height:16px; opacity:0.8; flex-shrink:0; }
+  .nav-item.active svg { opacity:1; }
+  .nav-badge { margin-left:auto; background:var(--danger); color:#fff; font-size:10px; font-weight:600; padding:1px 6px; border-radius:20px; }
+  .sidebar-footer { padding:14px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:12px; color:#fff; flex-shrink:0; }
+  .footer-info { flex:1; min-width:0; }
+  .footer-name { font-size:12.5px; font-weight:500; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .footer-role { font-size:11px; color:rgba(255,255,255,0.4); }
+  
+  /* Main */
+  .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; gap:16px; flex-shrink:0; }
+  .topbar-title { font-size:16px; font-weight:600; color:var(--text); }
+  .topbar-sub { font-size:12px; color:var(--text3); }
+  .topbar-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:var(--radius-sm); font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.15s; font-family:inherit; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#0A5942; }
+  .btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+  .btn-secondary:hover { background:var(--border); }
+  .btn-danger { background:var(--danger-light); color:var(--danger); }
+  .btn-danger:hover { background:#F7C1C1; }
+  .btn svg { width:14px; height:14px; }
+  .search-box { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 12px; }
+  .search-box input { border:none; background:transparent; font-size:13px; color:var(--text); outline:none; width:220px; font-family:inherit; }
+  .search-box svg { width:14px; height:14px; color:var(--text3); flex-shrink:0; }
+  
+  .content { flex:1; overflow-y:auto; padding:24px; }
+  
+  /* Cards */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .card-title { font-size:14px; font-weight:600; color:var(--text); }
+  .card-sub { font-size:12px; color:var(--text3); margin-top:2px; }
+  
+  /* Stats Grid */
+  .stats-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:24px; }
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; }
+  .stat-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .stat-icon svg { width:18px; height:18px; }
+  .stat-value { font-size:24px; font-weight:600; color:var(--text); font-family:'DM Mono',monospace; letter-spacing:-0.5px; }
+  .stat-label { font-size:12px; color:var(--text3); margin-top:4px; }
+  .stat-change { font-size:11px; font-weight:500; margin-top:6px; display:flex; align-items:center; gap:3px; }
+  .stat-change.up { color:var(--accent); }
+  .stat-change.down { color:var(--danger); }
+  
+  /* Table */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  thead th { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text3); padding:10px 14px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+  tbody td { padding:12px 14px; border-bottom:1px solid var(--border); font-size:13px; color:var(--text); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody tr:hover { background:var(--surface2); }
+  
+  /* Badges */
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:500; }
+  .badge-success { background:var(--accent-light); color:var(--accent); }
+  .badge-danger { background:var(--danger-light); color:var(--danger); }
+  .badge-warning { background:var(--warning-light); color:var(--warning); }
+  .badge-info { background:var(--info-light); color:var(--info); }
+  .badge-purple { background:var(--purple-light); color:var(--purple); }
+  .badge-gray { background:var(--surface2); color:var(--text2); }
+  
+  /* Grid layouts */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+  
+  /* Form */
+  .form-group { margin-bottom:14px; }
+  .form-label { display:block; font-size:12px; font-weight:500; color:var(--text2); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px; }
+  .form-control { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:13px; color:var(--text); background:var(--surface); font-family:inherit; outline:none; transition:border 0.15s; }
+  .form-control:focus { border-color:var(--accent-mid); }
+  .form-row { display:grid; gap:14px; }
+  .form-row.cols-2 { grid-template-columns:1fr 1fr; }
+  .form-row.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+  
+  /* Modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; z-index:1000; padding:20px; }
+  .modal { background:var(--surface); border-radius:12px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-md); }
+  .modal-header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .modal-title { font-size:15px; font-weight:600; }
+  .modal-close { width:28px; height:28px; border-radius:6px; border:none; background:var(--surface2); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .modal-body { padding:20px 24px; }
+  .modal-footer { padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+  
+  /* Pills / Tabs */
+  .tabs { display:flex; gap:2px; background:var(--surface2); padding:3px; border-radius:8px; }
+  .tab { padding:7px 14px; border-radius:6px; font-size:13px; cursor:pointer; font-weight:500; color:var(--text2); transition:all 0.15s; white-space:nowrap; }
+  .tab.active { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+  .tab:hover:not(.active) { color:var(--text); }
+  
+  /* Progress */
+  .progress-bar { background:var(--surface2); border-radius:20px; height:6px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:20px; transition:width 0.3s; }
+  .progress-green { background:var(--accent-mid); }
+  .progress-amber { background:#EF9F27; }
+  .progress-red { background:var(--danger); }
+  
+  /* POS */
+  .pos-layout { display:grid; grid-template-columns:1fr 340px; gap:20px; height:calc(100vh - 56px - 48px); }
+  .pos-products { overflow-y:auto; }
+  .pos-cart { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); display:flex; flex-direction:column; }
+  .product-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
+  .product-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; cursor:pointer; transition:all 0.15s; }
+  .product-card:hover { border-color:var(--accent-mid); box-shadow:0 0 0 2px var(--accent-light); }
+  .product-card .med-icon { width:40px; height:40px; background:var(--info-light); border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .product-card .med-name { font-size:13px; font-weight:500; color:var(--text); margin-bottom:3px; }
+  .product-card .med-generic { font-size:11px; color:var(--text3); margin-bottom:8px; }
+  .product-card .med-price { font-size:15px; font-weight:600; color:var(--accent); font-family:'DM Mono',monospace; }
+  .product-card .med-stock { font-size:11px; color:var(--text3); margin-top:2px; }
+  
+  .cart-header { padding:16px; border-bottom:1px solid var(--border); }
+  .cart-items { flex:1; overflow-y:auto; padding:12px; }
+  .cart-item { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px; }
+  .cart-item-info { flex:1; min-width:0; }
+  .cart-item-name { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cart-item-price { font-size:12px; color:var(--text3); }
+  .qty-control { display:flex; align-items:center; gap:6px; }
+  .qty-btn { width:24px; height:24px; border-radius:4px; border:1px solid var(--border); background:var(--surface2); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .qty-btn:hover { background:var(--border); }
+  .qty-num { font-size:13px; font-weight:600; min-width:20px; text-align:center; }
+  .cart-footer { padding:16px; border-top:1px solid var(--border); }
+  .cart-total-row { display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; }
+  .cart-total-row.grand { font-size:16px; font-weight:600; margin-top:10px; }
+  
+  /* Alert */
+  .alert { padding:12px 14px; border-radius:var(--radius-sm); margin-bottom:14px; font-size:13px; display:flex; align-items:flex-start; gap:10px; }
+  .alert-warning { background:var(--warning-light); color:var(--warning); border:1px solid #FAC775; }
+  .alert-danger { background:var(--danger-light); color:var(--danger); border:1px solid #F7C1C1; }
+  .alert-success { background:var(--accent-light); color:var(--accent); border:1px solid #9FE1CB; }
+  .alert svg { width:15px; height:15px; flex-shrink:0; margin-top:1px; }
+  
+  /* Empty */
+  .empty-state { text-align:center; padding:60px 20px; }
+  .empty-icon { width:56px; height:56px; background:var(--surface2); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; }
+  .empty-icon svg { width:24px; height:24px; color:var(--text3); }
+  .empty-title { font-size:15px; font-weight:500; color:var(--text); margin-bottom:6px; }
+  .empty-sub { font-size:13px; color:var(--text3); }
+  
+  /* Chart bars */
+  .chart-bars { display:flex; align-items:flex-end; gap:6px; height:100px; }
+  .chart-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .chart-bar { width:100%; border-radius:4px 4px 0 0; background:var(--accent-mid); min-height:4px; transition:height 0.3s; }
+  .chart-bar-label { font-size:10px; color:var(--text3); }
+  
+  /* Notification dot */
+  .notif-dot { width:8px; height:8px; background:var(--danger); border-radius:50%; display:inline-block; margin-left:4px; }
+  
+  /* Input with icon */
+  .input-icon { position:relative; }
+  .input-icon svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--text3); }
+  .input-icon input { padding-left:32px; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+  
+  /* Toast */
+  .toast-container { position:fixed; bottom:20px; right:20px; z-index:2000; display:flex; flex-direction:column; gap:8px; }
+  .toast { background:var(--text); color:#fff; padding:12px 16px; border-radius:8px; font-size:13px; box-shadow:var(--shadow-md); display:flex; align-items:center; gap:8px; animation:slideIn 0.2s ease; max-width:320px; }
+  .toast.success { background:#085041; }
+  .toast.error { background:#791F1F; }
+  .toast.warning { background:#633806; }
+  @keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  
+  /* Expiry color */
+  .exp-near { color:var(--warning); font-weight:500; }
+  .exp-expired { color:var(--danger); font-weight:500; }
+  .exp-ok { color:var(--text2); }
+  
+  /* Low stock */
+  .stock-low { color:var(--danger); font-weight:500; }
+  .stock-ok { color:var(--text); }
+  
+  /* Print receipt */
+  @media print {
+    .sidebar, .topbar, .modal-footer .btn-secondary { display:none; }
+  }
+
+  /* Login Screen */
+  .login-screen { position:fixed; inset:0; background:var(--text); display:flex; align-items:center; justify-content:center; z-index:9999; }
+  .login-card { background:var(--surface); border-radius:16px; padding:40px; width:100%; max-width:380px; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+  .login-logo { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
+  .login-logo-icon { width:44px; height:44px; background:var(--accent-mid); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .login-logo-icon svg { width:24px; height:24px; fill:#fff; }
+  .login-logo-text { font-size:18px; font-weight:700; letter-spacing:-0.4px; }
+  .login-logo-sub { font-size:11px; color:var(--text3); margin-top:1px; text-transform:uppercase; letter-spacing:1px; }
+  .login-title { font-size:22px; font-weight:600; margin-bottom:6px; }
+  .login-sub { font-size:13px; color:var(--text3); margin-bottom:28px; }
+  .pin-dots { display:flex; justify-content:center; gap:14px; margin:20px 0 28px; }
+  .pin-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--border2); background:transparent; transition:all 0.2s; }
+  .pin-dot.filled { background:var(--accent-mid); border-color:var(--accent-mid); transform:scale(1.15); }
+  .pin-dot.error { background:var(--danger); border-color:var(--danger); animation:shake 0.3s ease; }
+  .pin-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pin-key { padding:14px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); font-size:18px; font-weight:500; cursor:pointer; text-align:center; transition:all 0.1s; font-family:'DM Sans',sans-serif; color:var(--text); }
+  .pin-key:hover { background:var(--border); }
+  .pin-key:active { transform:scale(0.95); background:var(--accent-light); border-color:var(--accent-mid); }
+  .pin-key.del { font-size:14px; color:var(--text2); }
+  .pin-key.empty { border:none; background:transparent; cursor:default; }
+  .pin-key.empty:hover { background:transparent; }
+  .login-error { text-align:center; color:var(--danger); font-size:13px; font-weight:500; min-height:20px; margin-top:-10px; margin-bottom:10px; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 14v-4H8v-2h4V7h2v4h4v2h-4v4h-2z"/></svg>
+      </div>
+      <div>
+        <div class="login-logo-text">PharmaCare Pro</div>
+        <div class="login-logo-sub">Pharmacy Management</div>
+      </div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Enter your 4-digit PIN to continue</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+    <div class="login-error" id="login-error">&nbsp;</div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key empty"></button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key del" onclick="pinDelete()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 14v-4H8v-2h4V7h2v4h4v2h-4v4h-2z"/></svg>
+        </div>
+        <div>
+          <div class="logo-text">PharmaCare Pro</div>
+          <div class="logo-sub">Pharmacy System</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <div class="nav-item active" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item" onclick="navigate('pos')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75l.03-.12.9-1.63H16c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.45 4H5.21L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5 16.18 5 17h14v-2H7.42a.25.25 0 01-.25-.25z"/></svg>
+          Point of Sale
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Inventory</div>
+        <div class="nav-item" onclick="navigate('medicines')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.47 0 12.34 0a5.64 5.64 0 00-4 1.67L12 5.33 15.67 1.6C16.14 1.22 16.73 1 17.36 1c1.53 0 2.64 1.22 2.64 2.67 0 .83-.46 1.59-1.18 2.06L17 7H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8 10l-4-4 1.41-1.41L12 13.17l6.59-6.59L20 8l-8 8z"/></svg>
+          Medicines
+          <span class="nav-badge" id="exp-badge">3</span>
+        </div>
+        <div class="nav-item" onclick="navigate('stock')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.72V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.72c.57-.38 1-.99 1-1.71V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-9H4V4l16-.02V5z"/></svg>
+          Stock Levels
+        </div>
+        <div class="nav-item" onclick="navigate('expiry')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          Expiry Tracker
+          <span class="nav-badge" id="expiry-badge">5</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Operations</div>
+        <div class="nav-item" onclick="navigate('suppliers')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+          Suppliers
+        </div>
+        <div class="nav-item" onclick="navigate('purchases')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+          Purchase Orders
+        </div>
+        <div class="nav-item" onclick="navigate('patients')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Patients
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Reports</div>
+        <div class="nav-item" onclick="navigate('sales')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+          Sales Reports
+        </div>
+        <div class="nav-item" onclick="navigate('prescriptions')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 14h-3v3h-2v-3H8v-2h3v-3h2v3h3v2zm-3-7V3.5L18.5 9H13z"/></svg>
+          Prescriptions
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="avatar">PN</div>
+      <div class="footer-info">
+        <div class="footer-name">Pharmacist Njoroge</div>
+        <div class="footer-role">Senior Pharmacist</div>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub">Overview of today's operations</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="color:var(--text3)"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" placeholder="Search medicines, patients..." id="global-search" onkeyup="handleGlobalSearch(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="handleAddNew()" id="add-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Add New
+        </button>
+      </div>
+    </div>
+    
+    <!-- Page Content -->
+    <div class="content" id="page-content">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal Container -->
+<div id="modal-container"></div>
+
+<script>
+// ============================================================
+// PIN LOGIN
+// ============================================================
+const CORRECT_PIN = '7526';
+let pinEntry = '';
+
+function pinPress(digit) {
+  if(pinEntry.length >= 4) return;
+  pinEntry += digit;
+  updatePinDots();
+  if(pinEntry.length === 4) {
+    setTimeout(checkPin, 150);
+  }
+}
+
+function pinDelete() {
+  if(pinEntry.length === 0) return;
+  pinEntry = pinEntry.slice(0, -1);
+  updatePinDots();
+  document.getElementById('login-error').innerHTML = '&nbsp;';
+}
+
+function updatePinDots() {
+  for(let i = 0; i < 4; i++) {
+    const dot = document.getElementById('dot-'+i);
+    dot.classList.toggle('filled', i < pinEntry.length);
+    dot.classList.remove('error');
+  }
+}
+
+function checkPin() {
+  if(pinEntry === CORRECT_PIN) {
+    const screen = document.getElementById('login-screen');
+    screen.style.transition = 'opacity 0.4s ease';
+    screen.style.opacity = '0';
+    setTimeout(() => { screen.style.display = 'none'; }, 400);
+  } else {
+    document.getElementById('login-error').textContent = 'Incorrect PIN. Please try again.';
+    for(let i = 0; i < 4; i++) {
+      const dot = document.getElementById('dot-'+i);
+      dot.classList.remove('filled');
+      dot.classList.add('error');
+    }
+    setTimeout(() => {
+      for(let i = 0; i < 4; i++) {
+        const dot = document.getElementById('dot-'+i);
+        dot.classList.remove('error');
+      }
+    }, 600);
+    pinEntry = '';
+  }
+}
+
+// Keyboard support for PIN
+document.addEventListener('keydown', (e) => {
+  const loginVisible = document.getElementById('login-screen')?.style.display !== 'none' &&
+                       document.getElementById('login-screen')?.style.opacity !== '0';
+  if(!loginVisible) return;
+  if(e.key >= '0' && e.key <= '9') pinPress(e.key);
+  if(e.key === 'Backspace') pinDelete();
+});
+
+// ============================================================
+// DATA STORE
+// ============================================================
+const DB = {
+  medicines: [
+    { id:1, name:'Amoxicillin 500mg', generic:'Amoxicillin', category:'Antibiotic', supplier:1, buyPrice:45, sellPrice:120, stock:234, minStock:50, batchNo:'AMX2024A', mfgDate:'2023-06-01', expDate:'2025-06-30', location:'A1-B2', requiresPrescription:true, description:'Broad-spectrum penicillin antibiotic' },
+    { id:2, name:'Paracetamol 500mg', generic:'Acetaminophen', category:'Analgesic', supplier:2, buyPrice:8, sellPrice:25, stock:1200, minStock:200, batchNo:'PCM2024B', mfgDate:'2024-01-15', expDate:'2027-01-14', location:'B2-C3', requiresPrescription:false, description:'Pain reliever and fever reducer' },
+    { id:3, name:'Metformin 850mg', generic:'Metformin HCl', category:'Antidiabetic', supplier:1, buyPrice:35, sellPrice:95, stock:87, minStock:100, batchNo:'MET2024C', mfgDate:'2023-09-01', expDate:'2025-08-31', location:'C1-D2', requiresPrescription:true, description:'Type 2 diabetes medication' },
+    { id:4, name:'Atenolol 50mg', generic:'Atenolol', category:'Beta-Blocker', supplier:3, buyPrice:28, sellPrice:75, stock:156, minStock:50, batchNo:'ATL2024D', mfgDate:'2023-11-01', expDate:'2025-10-31', location:'D3-E4', requiresPrescription:true, description:'Beta blocker for hypertension' },
+    { id:5, name:'Omeprazole 20mg', generic:'Omeprazole', category:'Antacid', supplier:2, buyPrice:22, sellPrice:60, stock:310, minStock:80, batchNo:'OMP2024E', mfgDate:'2024-02-01', expDate:'2026-01-31', location:'E1-F2', requiresPrescription:false, description:'Proton pump inhibitor' },
+    { id:6, name:'Ciprofloxacin 500mg', generic:'Ciprofloxacin', category:'Antibiotic', supplier:1, buyPrice:55, sellPrice:145, stock:43, minStock:60, batchNo:'CIP2024F', mfgDate:'2023-07-01', expDate:'2025-04-10', location:'F3-G4', requiresPrescription:true, description:'Fluoroquinolone antibiotic' },
+    { id:7, name:'Amlodipine 5mg', generic:'Amlodipine', category:'Calcium Blocker', supplier:3, buyPrice:30, sellPrice:80, stock:189, minStock:70, batchNo:'AML2024G', mfgDate:'2024-01-01', expDate:'2026-12-31', location:'G1-H2', requiresPrescription:true, description:'Calcium channel blocker' },
+    { id:8, name:'Vitamin C 500mg', generic:'Ascorbic Acid', category:'Vitamin', supplier:2, buyPrice:12, sellPrice:35, stock:650, minStock:100, batchNo:'VTC2024H', mfgDate:'2024-03-01', expDate:'2026-02-28', location:'H3-I4', requiresPrescription:false, description:'Immune support supplement' },
+    { id:9, name:'Loratadine 10mg', generic:'Loratadine', category:'Antihistamine', supplier:4, buyPrice:18, sellPrice:50, stock:28, minStock:50, batchNo:'LOR2024I', mfgDate:'2023-05-01', expDate:'2025-03-15', location:'I1-J2', requiresPrescription:false, description:'Non-drowsy allergy relief' },
+    { id:10, name:'Fluconazole 150mg', generic:'Fluconazole', category:'Antifungal', supplier:1, buyPrice:40, sellPrice:110, stock:72, minStock:40, batchNo:'FLC2024J', mfgDate:'2024-01-20', expDate:'2026-01-19', location:'J3-K4', requiresPrescription:true, description:'Antifungal medication' },
+  ],
+  sales: [
+    { id:1, date:'2025-03-25', time:'09:15', patient:'John Kamau', items:[{medId:2,qty:4,price:25},{medId:5,qty:1,price:60}], total:160, payMethod:'Cash', prescription:false, served:'Pharmacist Njoroge' },
+    { id:2, date:'2025-03-25', time:'10:30', patient:'Mary Wanjiku', items:[{medId:1,qty:1,price:120},{medId:4,qty:2,price:75}], total:270, payMethod:'M-Pesa', prescription:true, served:'Pharmacist Njoroge' },
+    { id:3, date:'2025-03-24', time:'14:00', patient:'Peter Ochieng', items:[{medId:8,qty:2,price:35},{medId:2,qty:6,price:25}], total:220, payMethod:'Cash', prescription:false, served:'Pharmacist Njoroge' },
+    { id:4, date:'2025-03-24', time:'16:45', patient:'Grace Njeri', items:[{medId:3,qty:3,price:95}], total:285, payMethod:'Card', prescription:true, served:'Pharmacist Njoroge' },
+    { id:5, date:'2025-03-23', time:'11:20', patient:'David Mwangi', items:[{medId:7,qty:1,price:80},{medId:4,qty:1,price:75}], total:155, payMethod:'M-Pesa', prescription:true, served:'Pharmacist Njoroge' },
+    { id:6, date:'2025-03-23', time:'15:55', patient:'Susan Auma', items:[{medId:9,qty:2,price:50}], total:100, payMethod:'Cash', prescription:false, served:'Pharmacist Njoroge' },
+  ],
+  suppliers: [
+    { id:1, name:'Kenya Pharma Distributors', contact:'James Mwenda', phone:'0722-111-222', email:'james@kenpharma.co.ke', address:'Industrial Area, Nairobi', balance:-12500, lastOrder:'2025-03-10' },
+    { id:2, name:'Medipharm Supplies Ltd', contact:'Alice Wanjohi', phone:'0733-333-444', email:'alice@medipharm.co.ke', address:'Westlands, Nairobi', balance:0, lastOrder:'2025-03-15' },
+    { id:3, name:'HealthCare Logistics', contact:'Bob Omondi', phone:'0744-555-666', email:'bob@hcl.co.ke', address:'South B, Nairobi', balance:-5800, lastOrder:'2025-03-18' },
+    { id:4, name:'National Pharma Ltd', contact:'Carol Muthoni', phone:'0755-777-888', email:'carol@nationalpharma.co.ke', address:'Eastleigh, Nairobi', balance:3000, lastOrder:'2025-03-05' },
+  ],
+  patients: [
+    { id:1, name:'John Kamau', phone:'0712-345-678', dob:'1978-05-15', gender:'Male', allergies:'Penicillin', chronic:'Hypertension', nhif:'NH-1234567' },
+    { id:2, name:'Mary Wanjiku', phone:'0723-456-789', dob:'1985-09-22', gender:'Female', allergies:'None', chronic:'Diabetes Type 2', nhif:'NH-2345678' },
+    { id:3, name:'Peter Ochieng', phone:'0734-567-890', dob:'1990-03-10', gender:'Male', allergies:'Sulfonamides', chronic:'None', nhif:'' },
+    { id:4, name:'Grace Njeri', phone:'0745-678-901', dob:'1972-11-30', gender:'Female', allergies:'None', chronic:'Asthma, Diabetes', nhif:'NH-4567890' },
+    { id:5, name:'David Mwangi', phone:'0756-789-012', dob:'1968-07-08', gender:'Male', allergies:'Aspirin', chronic:'Heart Disease', nhif:'NH-5678901' },
+  ],
+  purchaseOrders: [
+    { id:1, supplier:1, date:'2025-03-10', items:[{medId:1,qty:200,cost:45},{medId:3,qty:100,cost:35}], total:12500, status:'Received' },
+    { id:2, supplier:3, date:'2025-03-18', items:[{medId:4,qty:100,cost:28},{medId:7,qty:100,cost:30}], total:5800, status:'Received' },
+    { id:3, supplier:2, date:'2025-03-22', items:[{medId:2,qty:500,cost:8},{medId:5,qty:200,cost:22}], total:8400, status:'Pending' },
+  ],
+  prescriptions: [
+    { id:1, patient:'Mary Wanjiku', doctor:'Dr. Kamau', date:'2025-03-25', items:[{med:'Amoxicillin 500mg',dose:'1 cap',freq:'3x daily',duration:'7 days'},{med:'Atenolol 50mg',dose:'1 tab',freq:'1x daily',duration:'30 days'}], status:'Dispensed', notes:'Take amoxicillin with food' },
+    { id:2, patient:'Grace Njeri', doctor:'Dr. Wambua', date:'2025-03-24', items:[{med:'Metformin 850mg',dose:'1 tab',freq:'2x daily',duration:'30 days'}], status:'Dispensed', notes:'Monitor blood glucose levels' },
+    { id:3, patient:'David Mwangi', doctor:'Dr. Omondi', date:'2025-03-23', items:[{med:'Amlodipine 5mg',dose:'1 tab',freq:'1x daily',duration:'60 days'},{med:'Atenolol 50mg',dose:'1 tab',freq:'1x daily',duration:'60 days'}], status:'Active', notes:'Avoid grapefruit juice' },
+    { id:4, patient:'James Otieno', doctor:'Dr. Kamau', date:'2025-03-26', items:[{med:'Ciprofloxacin 500mg',dose:'1 tab',freq:'2x daily',duration:'5 days'}], status:'Pending', notes:'Stay hydrated' },
+  ]
+};
+
+// Cart for POS
+let cart = [];
+let currentPage = 'dashboard';
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  
+  const titles = {
+    dashboard: ['Dashboard', 'Overview of today\'s operations'],
+    pos: ['Point of Sale', 'Process prescriptions and OTC sales'],
+    medicines: ['Medicines', 'Manage your drug inventory'],
+    stock: ['Stock Levels', 'Monitor inventory levels'],
+    expiry: ['Expiry Tracker', 'Track medicine expiration dates'],
+    suppliers: ['Suppliers', 'Manage supplier relationships'],
+    purchases: ['Purchase Orders', 'Track procurement'],
+    patients: ['Patients', 'Patient records and history'],
+    sales: ['Sales Reports', 'Revenue and transaction analysis'],
+    prescriptions: ['Prescriptions', 'Manage prescription records'],
+  };
+  
+  const [title, sub] = titles[page] || ['Page', ''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent = sub;
+  
+  const addBtnText = { medicines:'Add Medicine', patients:'New Patient', suppliers:'Add Supplier', purchases:'New PO', prescriptions:'New Prescription' };
+  const addBtn = document.getElementById('add-btn');
+  addBtn.style.display = ['dashboard','pos','stock','expiry','sales'].includes(page) ? 'none' : '';
+  if(addBtnText[page]) addBtn.querySelector('svg').nextSibling && (addBtn.lastChild.textContent = ' '+addBtnText[page]);
+  
+  const renders = { dashboard:renderDashboard, pos:renderPOS, medicines:renderMedicines, stock:renderStock, expiry:renderExpiry, suppliers:renderSuppliers, purchases:renderPurchases, patients:renderPatients, sales:renderSales, prescriptions:renderPrescriptions };
+  document.getElementById('page-content').innerHTML = renders[page] ? renders[page]() : '<p>Page not found</p>';
+  
+  // Re-attach event listeners after render
+  if(page === 'pos') initPOS();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const todaySales = DB.sales.filter(s => s.date === '2025-03-25');
+  const todayRevenue = todaySales.reduce((a,s) => a+s.total, 0);
+  const lowStock = DB.medicines.filter(m => m.stock <= m.minStock).length;
+  const expiringSoon = DB.medicines.filter(m => {
+    const d = new Date(m.expDate), now = new Date('2025-03-25');
+    return (d - now) / (86400000) <= 90;
+  }).length;
+  const totalMeds = DB.medicines.length;
+  
+  const recentSales = DB.sales.slice(0,5);
+  const alerts = DB.medicines.filter(m => m.stock <= m.minStock);
+
+  const salesData = [42,58,65,71,55,80,93,67,78,55,68,75,88,72].map((v,i) => ({ v, label:['M','T','W','T','F','S','S','M','T','W','T','F','S','T'][i] }));
+  const maxV = Math.max(...salesData.map(d=>d.v));
+
+  return `
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--accent-light)">
+        <svg viewBox="0 0 24 24" fill="var(--accent)"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+      </div>
+      <div class="stat-value">KSh ${todayRevenue.toLocaleString()}</div>
+      <div class="stat-label">Today's Revenue</div>
+      <div class="stat-change up">↑ 12% from yesterday</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--info-light)">
+        <svg viewBox="0 0 24 24" fill="var(--info)"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75l.03-.12.9-1.63H16c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.45 4H5.21L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5 16.18 5 17h14v-2H7.42a.25.25 0 01-.25-.25z"/></svg>
+      </div>
+      <div class="stat-value">${todaySales.length}</div>
+      <div class="stat-label">Transactions Today</div>
+      <div class="stat-change up">↑ 4 from yesterday</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--warning-light)">
+        <svg viewBox="0 0 24 24" fill="var(--warning)"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.47 0 12.34 0a5.64 5.64 0 00-4 1.67L12 5.33 15.67 1.6C16.14 1.22 16.73 1 17.36 1c1.53 0 2.64 1.22 2.64 2.67 0 .83-.46 1.59-1.18 2.06L17 7H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8 10l-4-4 1.41-1.41L12 13.17l6.59-6.59L20 8l-8 8z"/></svg>
+      </div>
+      <div class="stat-value">${totalMeds}</div>
+      <div class="stat-label">Total Medicines</div>
+      <div class="stat-change ${lowStock > 0 ? 'down' : 'up'}">${lowStock} low stock items</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--danger-light)">
+        <svg viewBox="0 0 24 24" fill="var(--danger)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <div class="stat-value">${expiringSoon}</div>
+      <div class="stat-label">Expiring in 90 Days</div>
+      <div class="stat-change down">Needs attention</div>
+    </div>
+  </div>
+  
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Sales Trend (2 weeks)</div>
+          <div class="card-sub">Daily sales count</div>
+        </div>
+        <span class="badge badge-success">Live</span>
+      </div>
+      <div class="chart-bars">
+        ${salesData.map(d => `
+          <div class="chart-bar-wrap">
+            <div class="chart-bar ${d.v/maxV > 0.8 ? 'progress-green' : d.v/maxV > 0.5 ? '' : 'progress-amber'}" style="height:${Math.round((d.v/maxV)*90)}px; background:${d.v/maxV > 0.8 ? 'var(--accent-mid)' : d.v/maxV > 0.5 ? 'var(--info)' : '#EF9F27'}"></div>
+            <div class="chart-bar-label">${d.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Low Stock Alerts</div>
+          <div class="card-sub">${alerts.length} items need restocking</div>
+        </div>
+        <button class="btn btn-secondary" onclick="navigate('stock')">View All</button>
+      </div>
+      ${alerts.length === 0 ? '<div style="text-align:center;padding:30px;color:var(--text3)">All stock levels are healthy ✓</div>' : 
+        alerts.map(m => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500">${m.name}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Min: ${m.minStock} units</div>
+          </div>
+          <div style="text-align:right">
+            <div class="stock-low" style="font-size:14px;font-weight:600">${m.stock}</div>
+            <div style="font-size:11px;color:var(--text3)">in stock</div>
+          </div>
+          <div style="width:80px">
+            <div class="progress-bar">
+              <div class="progress-fill ${m.stock/m.minStock < 0.5 ? 'progress-red' : 'progress-amber'}" style="width:${Math.min(100, Math.round(m.stock/m.minStock*100))}%"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">${Math.round(m.stock/m.minStock*100)}% of min</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+  
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Transactions</div>
+        <button class="btn btn-secondary" onclick="navigate('sales')">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Patient</th><th>Items</th><th>Total</th><th>Payment</th><th>Time</th></tr></thead>
+          <tbody>
+            ${recentSales.map(s => `<tr>
+              <td><span style="font-weight:500">${s.patient}</span></td>
+              <td><span class="badge badge-gray">${s.items.length} items</span></td>
+              <td style="font-family:'DM Mono',monospace;font-weight:500">KSh ${s.total.toLocaleString()}</td>
+              <td><span class="badge ${s.payMethod==='M-Pesa'?'badge-success':s.payMethod==='Card'?'badge-info':'badge-gray'}">${s.payMethod}</span></td>
+              <td style="color:var(--text3)">${s.time}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Pending Prescriptions</div>
+        <button class="btn btn-secondary" onclick="navigate('prescriptions')">View All</button>
+      </div>
+      ${DB.prescriptions.filter(p=>p.status==='Pending'||p.status==='Active').map(p => `
+        <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0">${p.patient.split(' ').map(w=>w[0]).join('')}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500">${p.patient}</div>
+            <div style="font-size:11px;color:var(--text3)">${p.doctor} • ${p.date}</div>
+          </div>
+          <span class="badge ${p.status==='Active'?'badge-info':'badge-warning'}">${p.status}</span>
+        </div>`).join('')}
+      <div style="margin-top:12px;text-align:center">
+        <button class="btn btn-primary" onclick="navigate('pos')" style="width:100%">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Open Point of Sale
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// POS
+// ============================================================
+function renderPOS() {
+  const meds = DB.medicines.filter(m => m.stock > 0);
+  return `
+  <div class="pos-layout">
+    <div class="pos-products">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${['All','Antibiotic','Analgesic','Antidiabetic','Vitamin','Antacid'].map((c,i) => `<button class="btn btn-secondary pos-filter ${i===0?'active':''}" onclick="filterPOS('${c}',this)" style="font-size:12px;padding:6px 12px">${c}</button>`).join('')}
+        </div>
+        <div class="search-box" style="margin-left:auto">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="color:var(--text3)"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" placeholder="Search..." oninput="searchPOS(this.value)" style="width:150px">
+        </div>
+      </div>
+      <div class="product-grid" id="product-grid">
+        ${meds.map(m => `
+          <div class="product-card" onclick="addToCart(${m.id})">
+            <div class="med-icon">
+              <svg viewBox="0 0 24 24" fill="var(--info)" style="width:20px;height:20px"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.47 0 12.34 0a5.64 5.64 0 00-4 1.67L12 5.33 15.67 1.6C16.14 1.22 16.73 1 17.36 1c1.53 0 2.64 1.22 2.64 2.67 0 .83-.46 1.59-1.18 2.06L17 7H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
+            </div>
+            <div class="med-name">${m.name}</div>
+            <div class="med-generic">${m.generic}</div>
+            <div class="med-price">KSh ${m.sellPrice}</div>
+            <div class="med-stock">${m.stock > m.minStock ? '✓ '+m.stock+' in stock' : '⚠ Low: '+m.stock}</div>
+            ${m.requiresPrescription ? '<div style="margin-top:6px"><span class="badge badge-warning" style="font-size:10px">Rx Required</span></div>' : ''}
+          </div>`).join('')}
+      </div>
+    </div>
+    
+    <div class="pos-cart">
+      <div class="cart-header">
+        <div style="font-weight:600;font-size:14px;margin-bottom:10px">Current Sale</div>
+        <div class="form-group" style="margin-bottom:8px">
+          <input class="form-control" placeholder="Patient name (optional)" id="patient-name" style="font-size:13px">
+        </div>
+        <div style="display:flex;gap:8px">
+          <select class="form-control" id="pay-method" style="font-size:12px;flex:1">
+            <option>Cash</option><option>M-Pesa</option><option>Card</option><option>Insurance</option>
+          </select>
+          <select class="form-control" id="has-prescription" style="font-size:12px;flex:1">
+            <option value="0">No Prescription</option><option value="1">Has Prescription</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="cart-items" id="cart-items">
+        <div class="empty-state" style="padding:40px 20px">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75l.03-.12.9-1.63H16c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.45 4H5.21L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5 16.18 5 17h14v-2H7.42a.25.25 0 01-.25-.25z"/></svg></div>
+          <div class="empty-sub">Click medicines to add to cart</div>
+        </div>
+      </div>
+      
+      <div class="cart-footer">
+        <div class="cart-total-row"><span style="color:var(--text2)">Subtotal</span><span id="subtotal">KSh 0</span></div>
+        <div class="cart-total-row"><span style="color:var(--text2)">Discount</span><span style="color:var(--accent)">KSh 0</span></div>
+        <div class="cart-total-row grand"><span>Total</span><span id="total-amount" style="color:var(--accent);font-family:'DM Mono',monospace">KSh 0</span></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:12px;justify-content:center;font-size:14px;padding:11px" onclick="processSale()">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Process Sale
+        </button>
+        <button class="btn btn-secondary" style="width:100%;margin-top:6px;justify-content:center" onclick="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function initPOS() {
+  // already rendered
+}
+
+let posFilter = 'All';
+function filterPOS(cat, btn) {
+  posFilter = cat;
+  document.querySelectorAll('.pos-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const meds = DB.medicines.filter(m => m.stock > 0 && (cat === 'All' || m.category === cat));
+  renderProductGrid(meds);
+}
+
+function searchPOS(q) {
+  const meds = DB.medicines.filter(m => m.stock > 0 && (m.name.toLowerCase().includes(q.toLowerCase()) || m.generic.toLowerCase().includes(q.toLowerCase())));
+  renderProductGrid(meds);
+}
+
+function renderProductGrid(meds) {
+  const grid = document.getElementById('product-grid');
+  if(!grid) return;
+  grid.innerHTML = meds.map(m => `
+    <div class="product-card" onclick="addToCart(${m.id})">
+      <div class="med-icon"><svg viewBox="0 0 24 24" fill="var(--info)" style="width:20px;height:20px"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.47 0 12.34 0a5.64 5.64 0 00-4 1.67L12 5.33 15.67 1.6C16.14 1.22 16.73 1 17.36 1c1.53 0 2.64 1.22 2.64 2.67 0 .83-.46 1.59-1.18 2.06L17 7H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></div>
+      <div class="med-name">${m.name}</div>
+      <div class="med-generic">${m.generic}</div>
+      <div class="med-price">KSh ${m.sellPrice}</div>
+      <div class="med-stock">${m.stock > m.minStock ? '✓ '+m.stock+' in stock' : '⚠ Low: '+m.stock}</div>
+      ${m.requiresPrescription ? '<div style="margin-top:6px"><span class="badge badge-warning" style="font-size:10px">Rx Required</span></div>' : ''}
+    </div>`).join('');
+}
+
+function addToCart(medId) {
+  const med = DB.medicines.find(m => m.id === medId);
+  if(!med) return;
+  const existing = cart.find(c => c.medId === medId);
+  if(existing) {
+    if(existing.qty >= med.stock) { showToast('Not enough stock!', 'error'); return; }
+    existing.qty++;
+  } else {
+    cart.push({ medId, name:med.name, price:med.sellPrice, qty:1 });
+  }
+  renderCart();
+}
+
+function updateQty(medId, delta) {
+  const item = cart.find(c => c.medId === medId);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) cart = cart.filter(c => c.medId !== medId);
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  if(!container) return;
+  if(cart.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="padding:40px 20px"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75l.03-.12.9-1.63H16c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.45 4H5.21L4.27 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5 16.18 5 17h14v-2H7.42a.25.25 0 01-.25-.25z"/></svg></div><div class="empty-sub">Cart is empty</div></div>`;
+    document.getElementById('subtotal').textContent = 'KSh 0';
+    document.getElementById('total-amount').textContent = 'KSh 0';
+    return;
+  }
+  const total = cart.reduce((a,c) => a + c.price * c.qty, 0);
+  container.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-price">KSh ${c.price} each</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="updateQty(${c.medId},-1)">−</button>
+        <span class="qty-num">${c.qty}</span>
+        <button class="qty-btn" onclick="updateQty(${c.medId},1)">+</button>
+      </div>
+      <div style="font-weight:600;font-size:13px;min-width:70px;text-align:right;font-family:'DM Mono',monospace">KSh ${(c.price*c.qty).toLocaleString()}</div>
+    </div>`).join('');
+  document.getElementById('subtotal').textContent = 'KSh '+total.toLocaleString();
+  document.getElementById('total-amount').textContent = 'KSh '+total.toLocaleString();
+}
+
+function clearCart() { cart = []; renderCart(); }
+
+function processSale() {
+  if(cart.length === 0) { showToast('Add items to cart first!','error'); return; }
+  const patient = document.getElementById('patient-name')?.value || 'Walk-in Customer';
+  const payMethod = document.getElementById('pay-method')?.value || 'Cash';
+  const hasPrescription = document.getElementById('has-prescription')?.value === '1';
+  const total = cart.reduce((a,c) => a + c.price * c.qty, 0);
+  
+  // Check if any Rx items without prescription
+  const rxItems = cart.filter(c => {
+    const med = DB.medicines.find(m => m.id === c.medId);
+    return med && med.requiresPrescription;
+  });
+  if(rxItems.length > 0 && !hasPrescription) {
+    if(!confirm(`This sale contains ${rxItems.length} prescription-only item(s). Continue without prescription?`)) return;
+  }
+  
+  // Update stock
+  cart.forEach(c => {
+    const med = DB.medicines.find(m => m.id === c.medId);
+    if(med) med.stock -= c.qty;
+  });
+  
+  // Add to sales
+  const now = new Date();
+  DB.sales.unshift({
+    id: DB.sales.length+1,
+    date: '2025-03-25',
+    time: now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0'),
+    patient,
+    items: cart.map(c => ({medId:c.medId, qty:c.qty, price:c.price})),
+    total,
+    payMethod,
+    prescription: hasPrescription,
+    served: 'Pharmacist Njoroge'
+  });
+  
+  showToast(`Sale of KSh ${total.toLocaleString()} processed successfully!`, 'success');
+  cart = [];
+  renderCart();
+  if(document.getElementById('patient-name')) document.getElementById('patient-name').value = '';
+}
+
+// ============================================================
+// MEDICINES
+// ============================================================
+function renderMedicines() {
+  const meds = DB.medicines;
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Medicine Inventory</div>
+        <div class="card-sub">${meds.length} medicines registered</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <select class="form-control" style="width:160px;font-size:12px" onchange="filterMedCategory(this.value)">
+          <option value="">All Categories</option>
+          ${[...new Set(meds.map(m=>m.category))].map(c=>`<option>${c}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="med-table">
+        <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Sell Price</th><th>Batch</th><th>Expiry</th><th>Location</th><th>Rx</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${meds.map(m => {
+            const expDate = new Date(m.expDate), now = new Date('2025-03-25');
+            const daysToExp = Math.round((expDate - now) / 86400000);
+            let expClass = 'exp-ok', expBadge = 'badge-success';
+            if(daysToExp < 0) { expClass='exp-expired'; expBadge='badge-danger'; }
+            else if(daysToExp < 90) { expClass='exp-near'; expBadge='badge-warning'; }
+            return `<tr>
+              <td>
+                <div style="font-weight:500">${m.name}</div>
+                <div style="font-size:11px;color:var(--text3)">${m.generic}</div>
+              </td>
+              <td><span class="badge badge-purple">${m.category}</span></td>
+              <td>
+                <span class="${m.stock <= m.minStock ? 'stock-low' : 'stock-ok'}">${m.stock}</span>
+                <span style="font-size:11px;color:var(--text3)"> / min ${m.minStock}</span>
+              </td>
+              <td style="font-family:'DM Mono',monospace;font-weight:500">KSh ${m.sellPrice}</td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px">${m.batchNo}</td>
+              <td><span class="badge ${expBadge}" style="font-size:11px">${m.expDate}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${m.location}</td>
+              <td>${m.requiresPrescription ? '<span class="badge badge-warning" style="font-size:10px">Rx</span>' : '<span class="badge badge-gray" style="font-size:10px">OTC</span>'}</td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px" onclick="editMedicine(${m.id})">Edit</button>
+                  <button class="btn btn-danger" style="padding:5px 10px;font-size:12px" onclick="deleteMedicine(${m.id})">Delete</button>
+                </div>
+              </td>
+            </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function filterMedCategory(cat) {
+  const rows = document.querySelectorAll('#med-table tbody tr');
+  rows.forEach(r => r.style.display = (!cat || r.cells[1].textContent.includes(cat)) ? '' : 'none');
+}
+
+function editMedicine(id) {
+  const m = DB.medicines.find(x => x.id === id);
+  if(!m) return;
+  showModal('Edit Medicine', `
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Brand Name</label><input class="form-control" id="e-name" value="${m.name}"></div>
+      <div class="form-group"><label class="form-label">Generic Name</label><input class="form-control" id="e-generic" value="${m.generic}"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Category</label><input class="form-control" id="e-cat" value="${m.category}"></div>
+      <div class="form-group"><label class="form-label">Buy Price (KSh)</label><input class="form-control" id="e-buy" type="number" value="${m.buyPrice}"></div>
+      <div class="form-group"><label class="form-label">Sell Price (KSh)</label><input class="form-control" id="e-sell" type="number" value="${m.sellPrice}"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Current Stock</label><input class="form-control" id="e-stock" type="number" value="${m.stock}"></div>
+      <div class="form-group"><label class="form-label">Min Stock</label><input class="form-control" id="e-min" type="number" value="${m.minStock}"></div>
+      <div class="form-group"><label class="form-label">Location</label><input class="form-control" id="e-loc" value="${m.location}"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Batch No.</label><input class="form-control" id="e-batch" value="${m.batchNo}"></div>
+      <div class="form-group"><label class="form-label">Mfg Date</label><input class="form-control" id="e-mfg" type="date" value="${m.mfgDate}"></div>
+      <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-control" id="e-exp" type="date" value="${m.expDate}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Requires Prescription</label>
+      <select class="form-control" id="e-rx"><option value="1" ${m.requiresPrescription?'selected':''}>Yes</option><option value="0" ${!m.requiresPrescription?'selected':''}>No</option></select>
+    </div>`,
+    () => {
+      m.name = document.getElementById('e-name').value;
+      m.generic = document.getElementById('e-generic').value;
+      m.category = document.getElementById('e-cat').value;
+      m.buyPrice = +document.getElementById('e-buy').value;
+      m.sellPrice = +document.getElementById('e-sell').value;
+      m.stock = +document.getElementById('e-stock').value;
+      m.minStock = +document.getElementById('e-min').value;
+      m.location = document.getElementById('e-loc').value;
+      m.batchNo = document.getElementById('e-batch').value;
+      m.mfgDate = document.getElementById('e-mfg').value;
+      m.expDate = document.getElementById('e-exp').value;
+      m.requiresPrescription = document.getElementById('e-rx').value === '1';
+      navigate('medicines');
+      showToast('Medicine updated successfully', 'success');
+    });
+}
+
+function deleteMedicine(id) {
+  if(!confirm('Are you sure you want to delete this medicine?')) return;
+  const idx = DB.medicines.findIndex(m => m.id === id);
+  if(idx > -1) DB.medicines.splice(idx, 1);
+  navigate('medicines');
+  showToast('Medicine deleted', 'success');
+}
+
+function showAddMedicine() {
+  showModal('Add New Medicine', `
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Brand Name</label><input class="form-control" id="a-name" placeholder="e.g. Amoxicillin 500mg"></div>
+      <div class="form-group"><label class="form-label">Generic Name</label><input class="form-control" id="a-generic" placeholder="e.g. Amoxicillin"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Category</label><select class="form-control" id="a-cat"><option>Antibiotic</option><option>Analgesic</option><option>Antidiabetic</option><option>Vitamin</option><option>Antacid</option><option>Other</option></select></div>
+      <div class="form-group"><label class="form-label">Buy Price (KSh)</label><input class="form-control" id="a-buy" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Sell Price (KSh)</label><input class="form-control" id="a-sell" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Opening Stock</label><input class="form-control" id="a-stock" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Min Stock</label><input class="form-control" id="a-min" type="number" placeholder="50"></div>
+      <div class="form-group"><label class="form-label">Location</label><input class="form-control" id="a-loc" placeholder="e.g. A1-B2"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Batch No.</label><input class="form-control" id="a-batch" placeholder="BATCH001"></div>
+      <div class="form-group"><label class="form-label">Mfg Date</label><input class="form-control" id="a-mfg" type="date"></div>
+      <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-control" id="a-exp" type="date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Requires Prescription</label>
+      <select class="form-control" id="a-rx"><option value="0">No (OTC)</option><option value="1">Yes (Rx)</option></select>
+    </div>`,
+    () => {
+      const newMed = {
+        id: Math.max(...DB.medicines.map(m=>m.id))+1,
+        name: document.getElementById('a-name').value,
+        generic: document.getElementById('a-generic').value,
+        category: document.getElementById('a-cat').value,
+        supplier: 1,
+        buyPrice: +document.getElementById('a-buy').value,
+        sellPrice: +document.getElementById('a-sell').value,
+        stock: +document.getElementById('a-stock').value,
+        minStock: +document.getElementById('a-min').value,
+        batchNo: document.getElementById('a-batch').value,
+        mfgDate: document.getElementById('a-mfg').value,
+        expDate: document.getElementById('a-exp').value,
+        location: document.getElementById('a-loc').value,
+        requiresPrescription: document.getElementById('a-rx').value === '1',
+        description: ''
+      };
+      if(!newMed.name) { showToast('Name is required','error'); return false; }
+      DB.medicines.push(newMed);
+      navigate('medicines');
+      showToast('Medicine added successfully','success');
+    });
+}
+
+// ============================================================
+// STOCK
+// ============================================================
+function renderStock() {
+  const sorted = [...DB.medicines].sort((a,b) => (a.stock/a.minStock) - (b.stock/b.minStock));
+  return `
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Stock Levels Overview</div>
+      <div style="display:flex;gap:8px">
+        <span class="badge badge-danger">Critical: ${sorted.filter(m=>m.stock<m.minStock*0.5).length}</span>
+        <span class="badge badge-warning">Low: ${sorted.filter(m=>m.stock>=m.minStock*0.5&&m.stock<=m.minStock).length}</span>
+        <span class="badge badge-success">OK: ${sorted.filter(m=>m.stock>m.minStock).length}</span>
+      </div>
+    </div>
+    ${sorted.map(m => {
+      const pct = Math.round(m.stock / m.minStock * 100);
+      const cls = pct < 50 ? 'progress-red' : pct < 100 ? 'progress-amber' : 'progress-green';
+      const badgeCls = pct < 50 ? 'badge-danger' : pct < 100 ? 'badge-warning' : 'badge-success';
+      const statusTxt = pct < 50 ? 'Critical' : pct < 100 ? 'Low Stock' : 'Adequate';
+      return `<div style="display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="width:200px;min-width:200px">
+          <div style="font-size:13px;font-weight:500">${m.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${m.category}</div>
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;color:var(--text2)">Stock: <strong>${m.stock}</strong> / Min: ${m.minStock}</span>
+            <span class="badge ${badgeCls}" style="font-size:10px">${statusTxt}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${cls}" style="width:${Math.min(100,pct)}%"></div>
+          </div>
+        </div>
+        <div style="width:80px;text-align:right">
+          <div style="font-size:16px;font-weight:600;font-family:'DM Mono',monospace;color:${pct<50?'var(--danger)':pct<100?'var(--warning)':'var(--text)'}">${pct}%</div>
+          <div style="font-size:11px;color:var(--text3)">of minimum</div>
+        </div>
+        ${pct < 100 ? `<button class="btn btn-secondary" style="font-size:12px;padding:6px 10px" onclick="orderStock(${m.id})">Reorder</button>` : '<div style="width:80px"></div>'}
+      </div>`;}).join('')}
+  </div>`;
+}
+
+function orderStock(medId) {
+  showToast('Purchase order initiated. Go to Purchase Orders to complete.','success');
+}
+
+// ============================================================
+// EXPIRY TRACKER
+// ============================================================
+function renderExpiry() {
+  const now = new Date('2025-03-25');
+  const enriched = DB.medicines.map(m => {
+    const exp = new Date(m.expDate);
+    const days = Math.round((exp - now) / 86400000);
+    return {...m, daysToExp:days};
+  }).sort((a,b) => a.daysToExp - b.daysToExp);
+  
+  const expired = enriched.filter(m => m.daysToExp < 0);
+  const critical = enriched.filter(m => m.daysToExp >= 0 && m.daysToExp <= 30);
+  const soon = enriched.filter(m => m.daysToExp > 30 && m.daysToExp <= 90);
+  const ok = enriched.filter(m => m.daysToExp > 90);
+
+  const renderGroup = (items, title, badgeCls) => items.length === 0 ? '' : `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header">
+        <div class="card-title">${title}</div>
+        <span class="badge ${badgeCls}">${items.length} items</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Medicine</th><th>Batch</th><th>Stock</th><th>Expiry Date</th><th>Days Left</th><th>Action</th></tr></thead>
+          <tbody>
+            ${items.map(m => `<tr>
+              <td><div style="font-weight:500">${m.name}</div><div style="font-size:11px;color:var(--text3)">${m.category}</div></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px">${m.batchNo}</td>
+              <td>${m.stock}</td>
+              <td>${m.expDate}</td>
+              <td><span class="badge ${m.daysToExp<0?'badge-danger':m.daysToExp<=30?'badge-danger':'badge-warning'}">${m.daysToExp<0?'EXPIRED':m.daysToExp+' days'}</span></td>
+              <td><button class="btn ${m.daysToExp<0?'btn-danger':'btn-secondary'}" style="font-size:12px;padding:5px 10px">${m.daysToExp<0?'Dispose':'Alert Supplier'}</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  return `
+    ${expired.length>0 ? `<div class="alert alert-danger"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><div><strong>Action Required:</strong> ${expired.length} medicine(s) have expired and must be removed from stock immediately.</div></div>` : ''}
+    ${critical.length>0 ? `<div class="alert alert-warning"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><div><strong>Warning:</strong> ${critical.length} medicine(s) expire within 30 days. Contact suppliers for returns.</div></div>` : ''}
+    ${renderGroup(expired, '🔴 Expired Medicines', 'badge-danger')}
+    ${renderGroup(critical, '🟠 Expiring within 30 Days', 'badge-danger')}
+    ${renderGroup(soon, '🟡 Expiring within 90 Days', 'badge-warning')}
+    ${renderGroup(ok, '🟢 Good Standing (90+ days)', 'badge-success')}`;
+}
+
+// ============================================================
+// SUPPLIERS
+// ============================================================
+function renderSuppliers() {
+  return `<div class="grid-2">
+    ${DB.suppliers.map(s => `
+      <div class="card">
+        <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
+          <div style="width:44px;height:44px;border-radius:10px;background:var(--info-light);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--info);flex-shrink:0">${s.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600">${s.name}</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">${s.address}</div>
+          </div>
+          ${s.balance < 0 ? `<span class="badge badge-danger">Owes KSh ${Math.abs(s.balance).toLocaleString()}</span>` : `<span class="badge badge-success">Paid Up</span>`}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:14px;border-top:1px solid var(--border)">
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">Contact</div><div style="font-size:13px">${s.contact}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">Phone</div><div style="font-size:13px">${s.phone}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">Email</div><div style="font-size:13px;color:var(--info)">${s.email}</div></div>
+          <div><div style="font-size:11px;color:var(--text3);margin-bottom:2px">Last Order</div><div style="font-size:13px">${s.lastOrder}</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-secondary" style="flex:1;justify-content:center;font-size:12px" onclick="editSupplier(${s.id})">Edit</button>
+          <button class="btn btn-primary" style="flex:1;justify-content:center;font-size:12px" onclick="callSupplier('${s.phone}')">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function callSupplier(phone) {
+  showToast('Calling '+phone+'...','success');
+}
+
+function editSupplier(id) {
+  const s = DB.suppliers.find(x=>x.id===id);
+  showModal('Edit Supplier', `
+    <div class="form-group"><label class="form-label">Company Name</label><input class="form-control" id="es-name" value="${s.name}"></div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Contact Person</label><input class="form-control" id="es-contact" value="${s.contact}"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="es-phone" value="${s.phone}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="es-email" value="${s.email}"></div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="es-addr" value="${s.address}"></div>`,
+    () => {
+      s.name = document.getElementById('es-name').value;
+      s.contact = document.getElementById('es-contact').value;
+      s.phone = document.getElementById('es-phone').value;
+      s.email = document.getElementById('es-email').value;
+      s.address = document.getElementById('es-addr').value;
+      navigate('suppliers');
+      showToast('Supplier updated','success');
+    });
+}
+
+// ============================================================
+// PURCHASE ORDERS
+// ============================================================
+function renderPurchases() {
+  return `<div class="card">
+    <div class="card-header">
+      <div class="card-title">Purchase Orders</div>
+      <div style="display:flex;gap:8px">
+        <span class="badge badge-warning">${DB.purchaseOrders.filter(p=>p.status==='Pending').length} Pending</span>
+        <span class="badge badge-success">${DB.purchaseOrders.filter(p=>p.status==='Received').length} Received</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PO #</th><th>Supplier</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${DB.purchaseOrders.map(po => {
+            const sup = DB.suppliers.find(s=>s.id===po.supplier);
+            return `<tr>
+              <td style="font-family:'DM Mono',monospace;font-weight:500">PO-${String(po.id).padStart(4,'0')}</td>
+              <td>${sup?.name || 'Unknown'}</td>
+              <td>${po.date}</td>
+              <td><span class="badge badge-gray">${po.items.length} items</span></td>
+              <td style="font-family:'DM Mono',monospace;font-weight:500">KSh ${po.total.toLocaleString()}</td>
+              <td><span class="badge ${po.status==='Received'?'badge-success':'badge-warning'}">${po.status}</span></td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-secondary" style="font-size:12px;padding:5px 10px" onclick="viewPO(${po.id})">View</button>
+                  ${po.status==='Pending' ? `<button class="btn btn-primary" style="font-size:12px;padding:5px 10px" onclick="receivePO(${po.id})">Receive</button>` : ''}
+                </div>
+              </td>
+            </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function viewPO(id) {
+  const po = DB.purchaseOrders.find(p=>p.id===id);
+  const sup = DB.suppliers.find(s=>s.id===po.supplier);
+  showModal(`Purchase Order PO-${String(po.id).padStart(4,'0')}`, `
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div><div class="card-sub">Supplier</div><div style="font-weight:500;margin-top:2px">${sup.name}</div></div>
+      <div><div class="card-sub">Date</div><div style="font-weight:500;margin-top:2px">${po.date}</div></div>
+      <div><div class="card-sub">Status</div><span class="badge ${po.status==='Received'?'badge-success':'badge-warning'}" style="margin-top:4px;display:inline-block">${po.status}</span></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:var(--surface2)"><th style="padding:8px;text-align:left;font-size:12px">Medicine</th><th style="padding:8px;text-align:right;font-size:12px">Qty</th><th style="padding:8px;text-align:right;font-size:12px">Unit Cost</th><th style="padding:8px;text-align:right;font-size:12px">Total</th></tr></thead>
+      <tbody>${po.items.map(it => {
+        const med = DB.medicines.find(m=>m.id===it.medId);
+        return `<tr><td style="padding:8px;font-size:13px">${med?.name||'Unknown'}</td><td style="padding:8px;text-align:right">${it.qty}</td><td style="padding:8px;text-align:right;font-family:'DM Mono',monospace">KSh ${it.cost}</td><td style="padding:8px;text-align:right;font-family:'DM Mono',monospace;font-weight:500">KSh ${(it.qty*it.cost).toLocaleString()}</td></tr>`;}).join('')}
+      </tbody>
+      <tfoot><tr style="border-top:2px solid var(--border)"><td colspan="3" style="padding:8px;font-weight:600">Total</td><td style="padding:8px;text-align:right;font-family:'DM Mono',monospace;font-weight:700">KSh ${po.total.toLocaleString()}</td></tr></tfoot>
+    </table>`, null);
+}
+
+function receivePO(id) {
+  const po = DB.purchaseOrders.find(p=>p.id===id);
+  po.status = 'Received';
+  po.items.forEach(it => {
+    const med = DB.medicines.find(m=>m.id===it.medId);
+    if(med) med.stock += it.qty;
+  });
+  navigate('purchases');
+  showToast('Purchase order received! Stock updated.','success');
+}
+
+// ============================================================
+// PATIENTS
+// ============================================================
+function renderPatients() {
+  return `<div class="card">
+    <div class="card-header">
+      <div class="card-title">Patient Records</div>
+      <div class="card-sub">${DB.patients.length} registered patients</div>
+    </div>
+    <div class="grid-2" style="gap:14px">
+      ${DB.patients.map(p => `
+        <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all 0.15s" onmouseover="this.style.borderColor='var(--accent-mid)'" onmouseout="this.style.borderColor='var(--border)'" onclick="viewPatient(${p.id})">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--purple)">${p.name.split(' ').map(w=>w[0]).join('')}</div>
+            <div>
+              <div style="font-size:14px;font-weight:600">${p.name}</div>
+              <div style="font-size:11px;color:var(--text3)">${p.phone} • ${p.gender}</div>
+            </div>
+            ${p.nhif ? '<span class="badge badge-success" style="margin-left:auto;font-size:10px">NHIF</span>' : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid var(--border)">
+            <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">DOB</div><div style="font-size:12px;margin-top:2px">${p.dob}</div></div>
+            <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Allergies</div><div style="font-size:12px;margin-top:2px;color:${p.allergies==='None'?'var(--text2)':'var(--danger)'}">
+              ${p.allergies !== 'None' ? '⚠ ' : ''}${p.allergies}</div></div>
+            <div style="grid-column:span 2"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Chronic Conditions</div><div style="font-size:12px;margin-top:2px">${p.chronic || 'None'}</div></div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function viewPatient(id) {
+  const p = DB.patients.find(x=>x.id===id);
+  const rxHistory = DB.prescriptions.filter(rx=>rx.patient===p.name);
+  const saleHistory = DB.sales.filter(s=>s.patient===p.name);
+  showModal(p.name, `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--purple)">${p.name.split(' ').map(w=>w[0]).join('')}</div>
+      <div>
+        <div style="font-size:16px;font-weight:600">${p.name}</div>
+        <div style="font-size:13px;color:var(--text3)">${p.phone} • ${p.gender} • DOB: ${p.dob}</div>
+        ${p.nhif ? `<span class="badge badge-success" style="margin-top:4px;display:inline-block">NHIF: ${p.nhif}</span>` : ''}
+      </div>
+    </div>
+    ${p.allergies !== 'None' ? `<div class="alert alert-danger" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><div><strong>Allergy Alert:</strong> ${p.allergies}</div></div>` : ''}
+    <div style="font-size:13px;margin-bottom:12px"><strong>Chronic Conditions:</strong> ${p.chronic || 'None'}</div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">Prescription History (${rxHistory.length})</div>
+    ${rxHistory.length === 0 ? '<div style="color:var(--text3);font-size:13px">No prescriptions on record</div>' : rxHistory.map(rx => `<div style="border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:500">${rx.doctor}</span><span class="badge ${rx.status==='Dispensed'?'badge-success':'badge-info'}">${rx.status}</span></div><div style="font-size:12px;color:var(--text3)">${rx.date} • ${rx.items.map(i=>i.med).join(', ')}</div></div>`).join('')}`, null);
+}
+
+// ============================================================
+// SALES REPORTS
+// ============================================================
+function renderSales() {
+  const totalRev = DB.sales.reduce((a,s)=>a+s.total,0);
+  const avgSale = Math.round(totalRev / DB.sales.length);
+  const payBreakdown = DB.sales.reduce((a,s)=>{a[s.payMethod]=(a[s.payMethod]||0)+1;return a;},{});
+  
+  return `
+  <div class="stats-grid" style="margin-bottom:20px">
+    <div class="stat-card"><div class="stat-icon" style="background:var(--accent-light)"><svg viewBox="0 0 24 24" fill="var(--accent)"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div><div class="stat-value">KSh ${totalRev.toLocaleString()}</div><div class="stat-label">Total Revenue</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--info-light)"><svg viewBox="0 0 24 24" fill="var(--info)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></div><div class="stat-value">${DB.sales.length}</div><div class="stat-label">Total Transactions</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--purple-light)"><svg viewBox="0 0 24 24" fill="var(--purple)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg></div><div class="stat-value">KSh ${avgSale.toLocaleString()}</div><div class="stat-label">Avg Transaction</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--warning-light)"><svg viewBox="0 0 24 24" fill="var(--warning)"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg></div><div class="stat-value">${DB.sales.filter(s=>s.prescription).length}</div><div class="stat-label">Prescription Sales</div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Payment Method Breakdown</div>
+      ${Object.entries(payBreakdown).map(([method, count]) => `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="badge ${method==='M-Pesa'?'badge-success':method==='Card'?'badge-info':'badge-gray'}" style="min-width:80px;justify-content:center">${method}</span>
+          <div class="progress-bar" style="flex:1;height:8px">
+            <div class="progress-fill ${method==='M-Pesa'?'progress-green':method==='Card'?'':'progress-amber'}" style="width:${Math.round(count/DB.sales.length*100)}%;${method==='Card'?'background:var(--info)':''}"></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;min-width:30px;text-align:right">${count}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Top Selling Medicines</div>
+      ${(() => {
+        const counts = {};
+        DB.sales.forEach(s => s.items.forEach(it => { counts[it.medId] = (counts[it.medId]||0)+it.qty; }));
+        return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([medId, qty]) => {
+          const med = DB.medicines.find(m=>m.id===+medId);
+          const maxQty = Math.max(...Object.values(counts));
+          return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${med?.name||'Unknown'}</div>
+            <div class="progress-bar" style="width:100px;height:6px"><div class="progress-fill progress-green" style="width:${Math.round(qty/maxQty*100)}%"></div></div>
+            <span style="font-size:12px;font-weight:600;min-width:24px;text-align:right">${qty}</span>
+          </div>`;}).join('');
+      })()}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Transaction History</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Items</th><th>Total</th><th>Payment</th><th>Rx</th><th>Served By</th></tr></thead>
+        <tbody>
+          ${DB.sales.map(s => `<tr>
+            <td>${s.date}</td>
+            <td style="color:var(--text3)">${s.time}</td>
+            <td style="font-weight:500">${s.patient}</td>
+            <td><span class="badge badge-gray">${s.items.length}</span></td>
+            <td style="font-family:'DM Mono',monospace;font-weight:500">KSh ${s.total.toLocaleString()}</td>
+            <td><span class="badge ${s.payMethod==='M-Pesa'?'badge-success':s.payMethod==='Card'?'badge-info':'badge-gray'}">${s.payMethod}</span></td>
+            <td>${s.prescription?'<span class="badge badge-warning">Yes</span>':'<span class="badge badge-gray">No</span>'}</td>
+            <td style="color:var(--text2);font-size:12px">${s.served}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// PRESCRIPTIONS
+// ============================================================
+function renderPrescriptions() {
+  return `<div class="card">
+    <div class="card-header">
+      <div class="card-title">Prescription Records</div>
+      <div style="display:flex;gap:8px">
+        <span class="badge badge-warning">${DB.prescriptions.filter(p=>p.status==='Pending').length} Pending</span>
+        <span class="badge badge-info">${DB.prescriptions.filter(p=>p.status==='Active').length} Active</span>
+        <span class="badge badge-success">${DB.prescriptions.filter(p=>p.status==='Dispensed').length} Dispensed</span>
+      </div>
+    </div>
+    ${DB.prescriptions.map(rx => `
+      <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--purple)">${rx.patient.split(' ').map(w=>w[0]).join('')}</div>
+            <div>
+              <div style="font-weight:600">${rx.patient}</div>
+              <div style="font-size:12px;color:var(--text3)">${rx.doctor} • ${rx.date}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge ${rx.status==='Dispensed'?'badge-success':rx.status==='Active'?'badge-info':'badge-warning'}">${rx.status}</span>
+            ${rx.status !== 'Dispensed' ? `<button class="btn btn-primary" style="font-size:12px;padding:5px 10px" onclick="dispense(${rx.id})">Dispense</button>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${rx.items.map(it => `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:12px"><strong>${it.med}</strong><br><span style="color:var(--text3)">${it.dose} • ${it.freq} • ${it.duration}</span></div>`).join('')}
+        </div>
+        ${rx.notes ? `<div style="margin-top:10px;font-size:12px;color:var(--text3);border-top:1px solid var(--border);padding-top:8px">📝 ${rx.notes}</div>` : ''}
+      </div>`).join('')}
+  </div>`;
+}
+
+function dispense(id) {
+  const rx = DB.prescriptions.find(p=>p.id===id);
+  rx.status = 'Dispensed';
+  navigate('prescriptions');
+  showToast('Prescription dispensed','success');
+}
+
+function showAddPrescription() {
+  showModal('New Prescription', `
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Patient Name</label><input class="form-control" id="np-patient" placeholder="Enter patient name"></div>
+      <div class="form-group"><label class="form-label">Doctor</label><input class="form-control" id="np-doctor" placeholder="Dr. Name"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-control" id="np-date" type="date" value="2025-03-25"></div>
+    <div class="form-group"><label class="form-label">Medicine 1</label><select class="form-control" id="np-med1">${DB.medicines.map(m=>`<option value="${m.name}">${m.name}</option>`).join('')}</select></div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label class="form-label">Dose</label><input class="form-control" id="np-dose1" placeholder="1 tab"></div>
+      <div class="form-group"><label class="form-label">Frequency</label><input class="form-control" id="np-freq1" placeholder="2x daily"></div>
+      <div class="form-group"><label class="form-label">Duration</label><input class="form-control" id="np-dur1" placeholder="7 days"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="np-notes" rows="2" placeholder="Special instructions..."></textarea></div>`,
+    () => {
+      const newRx = {
+        id: DB.prescriptions.length+1,
+        patient: document.getElementById('np-patient').value,
+        doctor: document.getElementById('np-doctor').value,
+        date: document.getElementById('np-date').value,
+        items: [{ med:document.getElementById('np-med1').value, dose:document.getElementById('np-dose1').value, freq:document.getElementById('np-freq1').value, duration:document.getElementById('np-dur1').value }],
+        status: 'Active',
+        notes: document.getElementById('np-notes').value
+      };
+      if(!newRx.patient || !newRx.doctor) { showToast('Patient and doctor are required','error'); return false; }
+      DB.prescriptions.unshift(newRx);
+      navigate('prescriptions');
+      showToast('Prescription created','success');
+    });
+}
+
+// ============================================================
+// GLOBAL HANDLERS
+// ============================================================
+function handleAddNew() {
+  const handlers = { medicines:showAddMedicine, patients:()=>showAddPatient(), suppliers:()=>showAddSupplier(), purchases:()=>showAddPO(), prescriptions:showAddPrescription };
+  if(handlers[currentPage]) handlers[currentPage]();
+}
+
+function handleGlobalSearch(q) {
+  if(q.length < 2) return;
+  // Basic: if on medicines page, filter
+  if(currentPage === 'medicines') filterMedSearch(q);
+}
+
+function filterMedSearch(q) {
+  if(!document.querySelector('#med-table')) return;
+  document.querySelectorAll('#med-table tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function showAddPatient() {
+  showModal('New Patient', `
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="np-name" placeholder="Full name"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="np-phone" placeholder="07XX-XXX-XXX"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-control" id="np-dob" type="date"></div>
+      <div class="form-group"><label class="form-label">Gender</label><select class="form-control" id="np-gender"><option>Male</option><option>Female</option></select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Known Allergies</label><input class="form-control" id="np-allergy" placeholder="None"></div>
+      <div class="form-group"><label class="form-label">NHIF Number</label><input class="form-control" id="np-nhif" placeholder="NH-XXXXXXX (optional)"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Chronic Conditions</label><input class="form-control" id="np-chronic" placeholder="Diabetes, Hypertension, etc. or None"></div>`,
+    () => {
+      const p = {
+        id: DB.patients.length+1,
+        name: document.getElementById('np-name').value,
+        phone: document.getElementById('np-phone').value,
+        dob: document.getElementById('np-dob').value,
+        gender: document.getElementById('np-gender').value,
+        allergies: document.getElementById('np-allergy').value || 'None',
+        chronic: document.getElementById('np-chronic').value || 'None',
+        nhif: document.getElementById('np-nhif').value
+      };
+      if(!p.name) { showToast('Name required','error'); return false; }
+      DB.patients.push(p);
+      navigate('patients');
+      showToast('Patient registered','success');
+    });
+}
+
+function showAddSupplier() {
+  showModal('Add Supplier', `
+    <div class="form-group"><label class="form-label">Company Name</label><input class="form-control" id="as-name"></div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Contact Person</label><input class="form-control" id="as-contact"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="as-phone" placeholder="07XX-XXX-XXX"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="as-email"></div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="as-addr"></div>`,
+    () => {
+      const s = {
+        id: DB.suppliers.length+1,
+        name: document.getElementById('as-name').value,
+        contact: document.getElementById('as-contact').value,
+        phone: document.getElementById('as-phone').value,
+        email: document.getElementById('as-email').value,
+        address: document.getElementById('as-addr').value,
+        balance: 0,
+        lastOrder: '—'
+      };
+      if(!s.name) { showToast('Name required','error'); return false; }
+      DB.suppliers.push(s);
+      navigate('suppliers');
+      showToast('Supplier added','success');
+    });
+}
+
+function showAddPO() {
+  showModal('New Purchase Order', `
+    <div class="form-group"><label class="form-label">Supplier</label><select class="form-control" id="po-sup">${DB.suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-control" id="po-date" type="date" value="2025-03-25"></div>
+    <div class="form-group"><label class="form-label">Medicine</label><select class="form-control" id="po-med">${DB.medicines.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select></div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label class="form-label">Quantity</label><input class="form-control" id="po-qty" type="number" placeholder="100"></div>
+      <div class="form-group"><label class="form-label">Unit Cost (KSh)</label><input class="form-control" id="po-cost" type="number" placeholder="0"></div>
+    </div>`,
+    () => {
+      const qty = +document.getElementById('po-qty').value;
+      const cost = +document.getElementById('po-cost').value;
+      const po = {
+        id: DB.purchaseOrders.length+1,
+        supplier: +document.getElementById('po-sup').value,
+        date: document.getElementById('po-date').value,
+        items: [{medId:+document.getElementById('po-med').value, qty, cost}],
+        total: qty*cost,
+        status: 'Pending'
+      };
+      if(!qty || !cost) { showToast('Qty and cost required','error'); return false; }
+      DB.purchaseOrders.push(po);
+      navigate('purchases');
+      showToast('Purchase order created','success');
+    });
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function showModal(title, body, onSave) {
+  const container = document.getElementById('modal-container');
+  container.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">${title}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">${body}</div>
+        ${onSave ? `<div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="handleModalSave()">Save Changes</button>
+        </div>` : `<div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Close</button></div>`}
+      </div>
+    </div>`;
+  window._modalSave = onSave;
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function handleModalSave() {
+  if(window._modalSave) {
+    const result = window._modalSave();
+    if(result !== false) closeModal();
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success:'✓', error:'✕', warning:'⚠' };
+  toast.innerHTML = `<span style="font-weight:600">${icons[type]||'•'}</span> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(()=>toast.remove(), 300); }, 3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  navigate('dashboard');
+  // update badge
+  const lowStockCount = DB.medicines.filter(m => m.stock <= m.minStock).length;
+  document.getElementById('exp-badge').textContent = lowStockCount;
+});
+</script>
+</body>
+</html>
